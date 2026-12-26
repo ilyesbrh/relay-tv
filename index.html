@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1016">
+<title>Relay TV · Android TV remote</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1016;color:#edf3fb;font:17px/1.58 system-ui,sans-serif}
+main{width:min(1040px,90%);margin:auto}
+header,section,.row,a{display:flex;align-items:center}
+header{height:88px;border-bottom:1px solid #ffffff20;justify-content:space-between}
+header b{display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:-1px}
+header svg{width:33px;stroke:#9af7da;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+small{font-size:14px;color:#b1bfcc}
+section{padding:58px 0;gap:42px}
+article{flex:1}
+h1{font-size:clamp(42px,5.6vw,72px);line-height:1.04;letter-spacing:-.055em;font-weight:650;margin:0}
+em{font-style:normal;color:#9af7da}
+p{color:#b4c3d5;max-width:48ch}
+a{display:inline-flex;gap:9px;color:#a6f5dc;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:5px}
+.row{gap:16px;flex-wrap:wrap;margin-top:27px}
+.apk{background:#9af7da;color:#092523;padding:15px 24px;border-radius:16px}
+.wheel{flex:none;width:min(34vw,340px);aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#394552,#18212c 78%);box-shadow:inset 0 2px 3px #ffffff42,0 0 0 6px #05090c,0 0 0 7px #ffffff25,0 26px 56px #0009;position:relative;margin-right:4%}
+.wheel:before{content:"";position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(#bbcddd66 0 .45deg,transparent .6deg 3deg);mask:radial-gradient(closest-side,transparent 96%,black 97%)}
+.wheel span{display:grid;place-items:center;position:absolute;inset:28%;border-radius:50%;background:linear-gradient(145deg,#c7ffed,#79dec9);box-shadow:0 0 0 9px #111922,0 6px 12px 9px #0007;color:#0a3330;font-size:30px;font-weight:600}
+.wheel svg{width:100%;fill:none;stroke:#edf3fb;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+details{border-top:1px solid #ffffff20;padding:19px 0}
+summary{font-weight:600;cursor:pointer}
+li{margin:8px 0;color:#c1cedf}
+code{font-size:14px;overflow-wrap:anywhere}
+footer{padding:24px 0 48px;border-top:1px solid #ffffff20}
+@media(max-width:700px){.wheel{display:none}section{padding:40px 0}header{height:70px}body{font-size:16px}}
+</style>
+<main>
+<header><b><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23V10a5 5 0 015-5h12a6 6 0 010 12H11l12 10M11 11h9"/></svg>Relay TV</b><small>Android TV 7.0+</small></header>
+<section><article>
+<h1>Your TV remote,<br><em>in your browser.</em></h1>
+<p>Control your TV from a phone or computer on the same network. Switch apps, use a touchpad, type and dim the screen.</p>
+<div class="row"><a class="apk" href="https://github.com/ilyesbrh/relay-tv/releases/latest/download/RelayTV.apk" download>Download APK</a><small>Latest signed release</small></div>
+</article>
+<div class="wheel" aria-hidden="true"><svg viewBox="0 0 300 300"><path d="M141 49l9-9 9 9M141 251l9 9 9-9M49 141l-9 9 9 9M251 141l9 9-9 9"/></svg><span>OK</span></div>
+</section>
+<details open><summary>Install or upgrade</summary>
+<ol><li>Download the APK on your TV. Install over your existing Relay TV app to keep its settings and shortcuts.</li>
+<li>Open Relay TV and enable Accessibility. This lets the remote read screen controls, tap and type.</li>
+<li>Scan the QR code on your TV or enter the displayed address on your phone or PC. Press Home to leave the remote running.</li></ol>
+<p>Open <b>Updates → Check &amp; update</b> on your TV to upgrade. Version 2.3 and later check GitHub Releases. Automatic updates are optional.</p></details>
+<details><summary>Windows setup for restricted settings</summary><p>If Accessibility switches off, check App info for Allow restricted settings. On a trusted TV, review the script and run it alongside Android Platform Tools in PowerShell. Select the correct TV, approve the change if needed and confirm Accessibility on your TV. Turn off wireless debugging afterwards.</p>
+<a href="https://github.com/ilyesbrh/relay-tv/releases/latest/download/RelayTV-Setup.ps1" download>Download Windows setup (.ps1)</a></details>
+<details><summary>Verify the downloads</summary><p>Compare the APK’s SHA-256 with the digest in the release manifest.</p><p><a href="https://github.com/ilyesbrh/relay-tv/releases/latest/download/release.json">Update manifest</a></p></details>
+<footer><small>Use a trusted LAN. Remote commands travel over unencrypted HTTP. Keep the pairing link private and press Stop to disconnect browsers.</small></footer>
+</main></html>

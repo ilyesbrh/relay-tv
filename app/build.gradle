@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+def updateBase = providers.gradleProperty('relayUpdateUrl').getOrElse('').trim()
+if (updateBase && !(updateBase ==~ /https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?(\/[a-zA-Z0-9._~-]+)*\/?/)) {
+    throw new GradleException('relayUpdateUrl must be an HTTPS directory URL')
+}
+if (updateBase && !updateBase.endsWith('/')) updateBase += '/'
+
+android {
+    namespace 'tv.lan.relay'
+    compileSdk 35
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'tv.lan.relay'
+        minSdk 24
+        targetSdk 35
+        versionCode 4
+        versionName '2.1'
+        buildConfigField 'String', 'UPDATE_BASE', '"' + updateBase + '"'
+    }
+}
+
+dependencies { implementation 'com.google.zxing:core:3.5.3' }

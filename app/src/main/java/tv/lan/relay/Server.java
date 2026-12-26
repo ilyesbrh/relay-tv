@@ -16,11 +16,12 @@ final class Server {
  final ThreadPoolExecutor pool=new ThreadPoolExecutor(4,4,0,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(12));
  int failures;
  long blocked;
- Server(InetAddress addr,byte[] page,Sink sink)throws IOException{
+ Server(InetAddress addr,byte[] page,Sink sink)throws IOException{this(addr,page,null,sink);}
+ Server(InetAddress addr,byte[] page,String saved,Sink sink)throws IOException{
   this.page=page;this.sink=sink;
   SecureRandom rng=new SecureRandom();
   pin=String.valueOf(10000000+rng.nextInt(90000000));
-  token=new UUID(rng.nextLong(),rng.nextLong()).toString();
+  token=saved!=null?saved:new UUID(rng.nextLong(),rng.nextLong()).toString();
   ServerSocket tmp;
   try{tmp=new ServerSocket(8080,16,addr);}catch(BindException e){tmp=new ServerSocket(0,16,addr);}
   socket=tmp;host=addr.getHostAddress()+":"+socket.getLocalPort();url="http://"+host+"/";

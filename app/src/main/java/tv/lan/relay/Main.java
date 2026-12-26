@@ -48,7 +48,7 @@ public class Main extends Activity {
   row.setPadding(dp(48),0,dp(48),0);
   box=new LinearLayout(this);box.setOrientation(1);
   row.addView(box,new LinearLayout.LayoutParams(0,-2,1));
-  line("R E L A Y   /   TV  2.1     •     "+(s==null?"OFFLINE":"LIVE"),15,mint);
+  line("R E L A Y   /   TV  "+BuildConfig.VERSION_NAME+"     •     "+(s==null?"OFFLINE":"LIVE"),15,mint);
   line(r==null?"Enable TV control":s==null?"Ready to connect":"Connect your remote",31,-1);
   if(s!=null){
    line("Scan or open this address on the same network",17,0xffb1c6da);

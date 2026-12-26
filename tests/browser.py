@@ -23,7 +23,7 @@ try:
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for width in [360,1280]:
-            pg=b.new_page(viewport=dict(width=width,height=800))
+            pg=b.new_context(viewport=dict(width=width,height=800)).new_page()
             pg.set_default_timeout(4000)
             pg.on('pageerror',lambda e: print(e))
             pg.goto(url if width==360 else base)
@@ -32,6 +32,19 @@ try:
                 pg.click('#pair button')
             pg.wait_for_selector('#controls')
             assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            if width==360:
+                extra=pg.context.new_page()
+                extra.goto(base)
+                extra.wait_for_selector('#controls',timeout=3000)
+                assert extra.evaluate("getComputedStyle(document.body).userSelect")=='none'
+                extra.close()
+                pg.bring_to_front()
+                up=pg.locator('#ring [data-c=up]')
+                up.hover()
+                pg.mouse.down()
+                pg.wait_for_timeout(1150)
+                pg.mouse.up()
+                pg.wait_for_timeout(180)
             pg.click('#appList')
             pg.wait_for_selector('.openApp')
             assert pg.locator('#catalog test').count()==0
@@ -92,6 +105,8 @@ try:
             pg.close()
         b.close()
     output=s.stdout.read().splitlines();print(output)
+    assert output.count("up")>=7
+    output=output[output.count("up"):]
     assert output==['pin:app1','pin:app0','first:app0','unpin:app1','launch:app0','launch:app0','previous','unpin:app0','home','down','type:héllo TV','tap','tap','dim:50','warm:on','dim:0','disconnect:one','connect:two','btSettings']*2
 finally:
     s.kill()

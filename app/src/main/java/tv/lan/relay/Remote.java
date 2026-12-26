@@ -40,7 +40,7 @@ public class Remote extends AccessibilityService {
   wanted=true;ensure.run();
  }
  void pauseRemote(){
-  prefs().edit().putInt("paused",boot()).apply();
+  prefs().edit().putInt("paused",boot()).remove("pairedToken").apply();
   wanted=false;main.removeCallbacks(ensure);stopRemote();startup="";
  }
  final Runnable ensure=new Runnable(){public void run(){
@@ -99,7 +99,7 @@ public class Remote extends AccessibilityService {
   try(InputStream in=getAssets().open("index.html")){
    byte[] data=new byte[4096];int n;while((n=in.read(data))>0)buf.write(data,0,n);
   }
-  Server s=new Server(addr,buf.toByteArray(),(source,cmd)->{
+  Server s=new Server(addr,buf.toByteArray(),prefs().getString("pairedToken",null),(source,cmd)->{
    if(cmd.startsWith("icons:")){
     final java.util.Map<String,android.content.pm.ResolveInfo> selected=new java.util.HashMap<>();
     FutureTask<AppList> snapshot=new FutureTask<>(()->{
@@ -126,6 +126,7 @@ public class Remote extends AccessibilityService {
    s.setup=buf.toByteArray();
   }catch(Exception e){s.stop();throw e;}
   apps=new AppList(this);
+  prefs().edit().putString("pairedToken",s.token).apply();
   server=s;
   callback=new ConnectivityManager.NetworkCallback(){
    void retry(){main.post(()->{if(server==s){stopRemote();main.postDelayed(ensure,1200);}});}

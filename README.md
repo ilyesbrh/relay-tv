@@ -2,7 +2,7 @@
 
 Control Android TV from a phone, tablet or PC on the same local network. The TV hosts the remote in a browser. No companion app is required on the controller.
 
-**Version 2.1** · Android 7.0 or newer · Package `tv.lan.relay`
+[**Download Relay TV 2.3**](https://github.com/ilyesbrh/relay-tv/releases/latest/download/RelayTV.apk) · Android 7.0 or newer · Package `tv.lan.relay`
 
 [Connect](#connect-to-the-tv) · [Controls](#controls) · [Windows setup](#windows-setup) · [Troubleshooting](#troubleshooting) · [Build](#build-from-source)
 
@@ -14,7 +14,7 @@ Control Android TV from a phone, tablet or PC on the same local network. The TV 
 4. Select **Open Accessibility → Relay TV → Enable**. Review the system prompt. Relay TV uses this access to inspect controls, interact with apps, type in supported fields and display the dimmer. If the switch turns itself off, see [Windows setup](#windows-setup).
 5. Return to Relay TV. The local server starts automatically by default. Choose **Start** if it is stopped. Wait for the TV to show a QR code and address.
 6. Connect the phone or PC to the same trusted network. Scan the QR code or type the complete address including `http://`, port and the digits after `#`. If you open just the address, enter the eight-digit code when prompted.
-7. Press **Home** to use other apps. Open Relay TV and press **Stop** to disconnect every browser. Each new server session generates a fresh code.
+7. Press **Home** to use other apps. Open Relay TV and press **Stop** to disconnect every browser. Stop revokes saved sessions. The browser remembers its access token across restarts at the same address and port. Use **Forget this browser** in Tools on shared devices. A fresh code is needed after clearing storage or changing the address.
 
 ### Privacy and network access
 
@@ -102,6 +102,8 @@ Open **Relay TV → Updates → Check & update** on a build configured with an u
 
 The updater checks the HTTPS download, SHA-256, package name, higher version code and matching signing certificate. Install over the existing app to preserve data. After an update, verify Accessibility, recheck Nearby devices and reconnect using the current QR code. If permissions changed, use **Updates → App info** and **Accessibility**, or run the Windows check again.
 
+Version 2.1 can install 2.3 through its original feed. From 2.3 onward, update checks use [GitHub Releases](https://github.com/ilyesbrh/relay-tv/releases/latest). Hold an arrow to accelerate scrolling. Long presses select text only in editable fields.
+
 ## Troubleshooting
 
 | Symptom | Next step |
@@ -130,13 +132,13 @@ Find the APK in `app/build/outputs/apk/debug/app-debug.apk`. Debug builds typica
 
 ### Publish a signed build
 
-- Configure your own HTTPS update directory with `relayUpdateUrl=https://example.com/relay/` in your user-level Gradle properties before building. Without it, updates are disabled. The LAN remote still works.
-- Increase `versionCode` and `versionName` in [app/build.gradle](app/build.gradle) and update the TV version label in [Main.java](app/src/main/java/tv/lan/relay/Main.java).
-- Use **Build → Generate Signed Bundle / APK** in Android Studio. Keep the original private signing key and passwords outside version control. A new key cannot update an existing release signed with a different key.
-- Publish the signed APK as `RelayTV.apk` and a matching `release.json` in that directory. Serve both directly over HTTPS without redirects. Use the numeric version code and the 64-character SHA-256 hex digest of the final signed APK. The app accepts packages up to 16 MiB.
+1. Increase both version fields in [app/build.gradle](app/build.gradle). The TV label follows the build version. Override the default GitHub Releases URL with the Gradle property `relayUpdateUrl` for a separate distribution.
+2. Push to main. GitHub Actions builds the unsigned APK. Sign the unsigned artifact offline with the existing key and keep all signing credentials outside the repository.
+3. Add the signed file with `git add -f distribution/RelayTV-2.3.apk` using the matching version number. Commit and push. Actions compares the package contents to its build, verifies the signing certificate and publishes the APK, Windows setup and SHA-256 manifest to Releases. Never replace an existing release tag.
+4. To serve older clients, also publish the same signed APK and manifest at their original HTTPS address without redirects. Each APK must be under 16 MiB.
 
 ```json
-{"versionCode": 4, "versionName": "2.1", "sha256": "<replace with the signed APK digest>"}
+{"versionCode": 6, "versionName": "2.3", "sha256": "<replace with the signed APK digest>"}
 ```
 
 ### Test the browser remote

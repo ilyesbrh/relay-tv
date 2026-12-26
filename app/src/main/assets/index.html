@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c1016"><title>Relay • TV remote</title>
+<meta name="theme-color" content="#0c1016"><title>Relay TV</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--a:#9af7da;--ink:#0c1016;--sub:#a3afbf;--line:#ffffff16;--sky:#97bcff;--ring:min(76vw,38svh,352px);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -165,9 +165,12 @@ header{height:70px;margin:0 0 8px;border:0}
 @media(min-width:801px){#surface{height:calc(var(--ring) + 52px)}#quick{margin-top:16px}.orbits{margin-bottom:20px}}
 @media(max-width:800px){#quick{margin:0 auto;width:100%;grid-column:1/-1}#surface{height:clamp(245px,calc(100svh - 380px),560px)}:root{--ring:min(80vw,calc(100svh - 406px),360px)}#drawer{width:100%;max-width:100%;margin:auto 0 0;max-height:87svh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}#drawer p{font-size:12px}#rail button{flex-basis:42px}#quick{gap:6px}#quick>button{padding:0 10px}#rail{gap:5px}}
 @media(max-height:500px) and (max-width:800px){#surface{height:250px}#quick{grid-column:1/-1;max-width:440px}}
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#ring,#ring *,button[data-c]{touch-action:none}
 </style>
 <main>
-<header><div class="brand"><svg viewBox="0 0 32 32"><path d="M4 23V10a5 5 0 015-5h12a6 6 0 010 12H11l12 10" /><path d="M11 11h9" /></svg>Relay</div><div class="device"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M8 21h8"/></svg> Android TV<span id="status" role="status">Offline</span></div></header>
+<header><div class="brand"><svg viewBox="0 0 32 32"><path d="M4 23V10a5 5 0 015-5h12a6 6 0 010 12H11l12 10" /><path d="M11 11h9" /></svg>Relay TV</div><div class="device"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M8 21h8"/></svg> Android TV<span id="status" role="status">Offline</span></div></header>
 <section id="login"><h1>Pair with your TV</h1><p>Open Relay TV on your TV and enter the eight digits shown after the #.</p>
 <form id="pair"><input id="pin" inputmode="numeric" pattern="[0-9]{8}" required maxlength="8" placeholder="00000000" aria-label="TV code"><button class="primary">Connect to TV</button></form></section>
 <section id="controls" hidden>
@@ -205,7 +208,7 @@ header{height:70px;margin:0 0 8px;border:0}
 <p id="note">Reading paired devices…</p>
 <div id="paired"></div>
 <button id="settings" data-c="btSettings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg> TV Bluetooth settings</button>
-<small>Reconnect and Disconnect control audio. Manage other accessories in TV settings.</small><a style="display:inline-block;color:var(--a);font-size:14px;padding:14px 0" href="/RelayTV-Setup.ps1" download>Windows setup (.ps1)</a>
+<small>Reconnect and Disconnect control audio. Manage other accessories in TV settings.</small><a style="display:inline-block;color:var(--a);font-size:14px;padding:14px 0" href="/RelayTV-Setup.ps1" download>Windows setup (.ps1)</a><button id="forget">Forget this browser</button>
 </div></section>
 </section>
 <div id="entry" hidden><section role="dialog" aria-modal="true" aria-label="Keyboard" class="sheet">
@@ -217,7 +220,15 @@ header{height:70px;margin:0 0 8px;border:0}
 <div id="toast" role="status" hidden></div></main>
 <script>
 const $=id=>document.getElementById(id),statusEl=$('status'),pad=$('pad');
-let token=sessionStorage.relay||'',online=false,chain=Promise.resolve(),pending=0;
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+let token='',online=false,chain=Promise.resolve(),pending=0;
+try{token=localStorage.relay||sessionStorage.relay||''}catch{}
+function remember(value){
+ token=value;
+ try{sessionStorage.removeItem('relay')}catch{}
+ try{if(value)localStorage.relay=value;else localStorage.removeItem('relay')}catch{}
+}
+$('forget').onclick=()=>{remember('');state(false,'Enter TV code')};
 function state(ok,text){
  document.body.classList.toggle('ready',ok);
  if(!ok){$('entry').hidden=true;if(drawer.open)drawer.close();$('rail').replaceChildren();images.clear();appData={apps:[],pins:[],recent:[]};}
@@ -233,11 +244,15 @@ async function request(cmd){
 }
 async function connect(pin){
  try{
- if(pin){
- let answer=await request('pair:'+pin);
- if(!/^[a-f0-9-]{36}$/.test(answer))return state(false,answer);
- sessionStorage.relay=token=answer;history.replaceState(null,'','/');$('pin').value='';
- }else if(!token||await request('ping')!=='ok')return state(false,'Enter TV code');
+ if(location.hash)history.replaceState(null,'','/');
+ if(token&&await request('ping')!=='ok')remember('');
+ if(!token){
+  if(!pin)return state(false,'Enter TV code');
+  const answer=await request('pair:'+pin);
+  if(!/^[a-f0-9-]{36}$/.test(answer))return state(false,answer);
+  remember(answer);
+ }else remember(token);
+ $('pin').value='';
  state(true,'Connected');refresh();loadApps();
  }catch{state(false,'Check TV and network')}
 }
@@ -267,25 +282,37 @@ setInterval(()=>{if(online&&!pending&&!document.hidden)send('ping')},10000);
 for(const button of document.querySelectorAll('[data-c]')){
  const c=button.dataset.c;
  button.title=button.getAttribute('aria-label')||button.innerText;
- let delay,repeat,held=false;
- const stop=()=>{clearTimeout(delay);clearInterval(repeat)};
- if(['left','right','up','down','quieter','louder','delete'].includes(c)){
-  button.onpointerdown=e=>{
-   stop();held=false;button.setPointerCapture(e.pointerId);
-   delay=setTimeout(()=>{held=true;send(c);repeat=setInterval(()=>{if(pending<2)send(c)},170)},380)
-  };
-  button.onpointerup=button.onpointercancel=button.onlostpointercapture=stop;
-  window.addEventListener('blur',stop);
- }
- button.onclick=()=>{if(!held){if(c==='tap')flush();send(c)}held=false};
+ const repeats=['left','right','up','down','quieter','louder','delete'].includes(c);
+ if(repeats)button.onpointerdown=e=>hold(e,c,button);
+ button.onclick=e=>{if(!repeats||!e.detail)send(c)};
 }
-$('ring').onclick=e=>{
+let holdTimer,activeButton;
+function releaseHold(){
+ clearTimeout(holdTimer);
+ activeButton?.classList.remove('lit');activeButton=null;
+}
+function hold(e,c,button){
+ if(!e.isPrimary||e.button!==0)return;
+ releaseHold();
+ const target=e.currentTarget;
+ target.setPointerCapture(e.pointerId);
+ target.onpointerup=target.onpointercancel=target.onlostpointercapture=releaseHold;
+ activeButton=button;button.classList.add('lit');send(c);
+ const start=performance.now();
+ function tick(){
+  if(!online||document.hidden)return releaseHold();
+  if(!pending)send(c);
+  holdTimer=setTimeout(tick,['left','right','up','down'].includes(c)?Math.max(58,145-(performance.now()-start)/12):160);
+ }
+ holdTimer=setTimeout(tick,270);
+}
+window.addEventListener('blur',releaseHold);
+document.addEventListener('visibilitychange',releaseHold);
+$('ring').onpointerdown=e=>{
  if(e.target!==$('ring'))return;
  const area=$('ring').getBoundingClientRect(),x=e.clientX-area.left-area.width/2,y=e.clientY-area.top-area.height/2;
  const c=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
- send(c);
- const b=document.querySelector('[data-c='+c+']');
- b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),140);
+ hold(e,c,document.querySelector('#ring [data-c='+c+']'));
 };
 let touchClickAt=-1000;
 $('tap').onpointerup=e=>{

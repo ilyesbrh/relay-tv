@@ -28,17 +28,30 @@ public class Updates extends Activity {
  }
  static long code(PackageInfo p){return Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;}
  static byte[] read(String file,int limit)throws Exception{
-  HttpURLConnection con=(HttpURLConnection)new URL(SITE+file).openConnection();
+  URL url=new URL(SITE+file);
+  for(int attempt=0;attempt<6;attempt++){
+  HttpURLConnection con=(HttpURLConnection)url.openConnection();
   con.setConnectTimeout(9000);con.setReadTimeout(14000);con.setUseCaches(false);
   con.setInstanceFollowRedirects(false);con.setRequestProperty("Cache-Control","no-cache");
   try{
-   if(con.getResponseCode()!=200)throw new IOException();
+   int status=con.getResponseCode();
+   if(status==301||status==302||status==303||status==307||status==308){
+    URL next=new URL(url,con.getHeaderField("Location"));
+    if(!"https".equals(next.getProtocol())||next.getUserInfo()!=null||
+       !(next.getHost().equals(url.getHost())||("github.com".equals(url.getHost())&&
+       ("release-assets.githubusercontent.com".equals(next.getHost())||"objects.githubusercontent.com".equals(next.getHost())))))throw new IOException();
+    url=next;
+    continue;
+   }
+   if(status!=200)throw new IOException();
    try(InputStream in=con.getInputStream();ByteArrayOutputStream buf=new ByteArrayOutputStream()){
     byte[] b=new byte[16384];int n;
     while((n=in.read(b))>0){if(buf.size()+n>limit)throw new IOException();buf.write(b,0,n);}
     return buf.toByteArray();
    }
   }finally{con.disconnect();}
+  }
+  throw new IOException("Too many redirects");
  }
  static void daily(Context c){
   if(SITE.isEmpty()||!auto(c)||!canInstall(c))return;

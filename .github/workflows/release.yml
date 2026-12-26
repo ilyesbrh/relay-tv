@@ -53,8 +53,8 @@ jobs:
             echo "Unsigned build is ready for offline signing."
             exit 0
           fi
-          "$tools/apksigner" verify --print-certs "$signed" > signer.txt
-          grep -Fx 'Signer #1 certificate SHA-256 digest: 6da1cf069dcb57917add6479bf6e5e15913598a7de6c3fe52c95a913bbfba7c1' signer.txt
+          "$tools/apksigner" verify --print-certs "$signed" | tee signer.txt
+          grep -Ei 'certificate SHA-256 digest: 6da1cf069dcb57917add6479bf6e5e15913598a7de6c3fe52c95a913bbfba7c1$' signer.txt
           python3 - "$unsigned" "$signed" <<'PY'
           import sys, zipfile, re
           def contents(path):

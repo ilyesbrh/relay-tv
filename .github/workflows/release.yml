@@ -1,0 +1,79 @@
+name: Build and release Relay TV
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'gradle/**', 'settings.gradle', 'distribution/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./gradlew --no-daemon :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-apk
+          path: unsigned
+      - name: Validate signed release against the build
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          unsigned=unsigned/app-release-unsigned.apk
+          meta=$("$tools/aapt" dump badging "$unsigned" | head -n1 || true)
+          version=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$meta")
+          code=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$meta")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ && "$code" =~ ^[0-9]+$ ]]
+          signed="distribution/RelayTV-$version.apk"
+          if [[ ! -f "$signed" ]]; then
+            echo "Unsigned build is ready for offline signing."
+            exit 0
+          fi
+          "$tools/apksigner" verify --print-certs "$signed" > signer.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 6da1cf069dcb57917add6479bf6e5e15913598a7de6c3fe52c95a913bbfba7c1' signer.txt
+          python3 - "$unsigned" "$signed" <<'PY'
+          import sys, zipfile, re
+          def contents(path):
+              with zipfile.ZipFile(path) as apk:
+                  return {n:apk.read(n) for n in apk.namelist()
+                          if not re.fullmatch(r'META-INF/(MANIFEST.MF|[^/]+\.(SF|RSA|DSA|EC))',n)}
+          a,b=map(contents,sys.argv[1:])
+          errors=[n for n in a.keys()|b.keys() if a.get(n)!=b.get(n)]
+          if errors: raise SystemExit(f'Build mismatch: {errors}')
+          PY
+          cp "$signed" RelayTV.apk
+          hash=$(sha256sum RelayTV.apk | cut -d' ' -f1)
+          printf '{"versionCode":%s,"versionName":"%s","sha256":"%s"}\n' "$code" "$version" "$hash" >release.json
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Publish signed update
+        if: steps.verify.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.verify.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then exit 0; fi
+          gh release create "v$VERSION" RelayTV.apk release.json app/src/main/assets/RelayTV-Setup.ps1 --target "$GITHUB_SHA" --latest --title "Relay TV $VERSION" --generate-notes

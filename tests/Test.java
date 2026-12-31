@@ -9,6 +9,7 @@ public class Test {
  if(cmd.startsWith("pin:"))pins.add(cmd.substring(4));
  if(cmd.startsWith("unpin:"))pins.remove(cmd.substring(6));
  if(cmd.startsWith("first:")){pins.remove(cmd.substring(6));pins.add(0,cmd.substring(6));}
+ if(cmd.equals("levels"))return "{\"level\":0,\"volume\":6,\"min\":0,\"max\":15,\"muted\":false,\"fixed\":false}";
  if(cmd.equals("tools"))return "{\"level\": 0, \"warm\": false, \"note\": \"\", \"devices\": [{\"id\": \"one\", \"name\": \"Speaker <test>\", \"status\": \"Audio connected\", \"action\": \"Disconnect\"}, {\"id\": \"two\", \"name\": \"Earbuds\", \"status\": \"Audio disconnected\", \"action\": \"Reconnect\"}, {\"id\": \"three\", \"name\": \"Mouse\", \"status\": \"Paired\", \"action\": \"\"}]}";System.out.println(cmd);return "ok";});
  s.setup=Files.readAllBytes(Paths.get("app/src/main/assets/RelayTV-Setup.ps1"));s.start();System.out.println(s.url+"#"+s.pin);System.in.read();s.stop();
  }

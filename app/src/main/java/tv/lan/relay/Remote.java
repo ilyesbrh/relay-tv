@@ -212,6 +212,22 @@ public class Remote extends AccessibilityService {
   if(cmd.equals("home"))return result(performGlobalAction(GLOBAL_ACTION_HOME));
   if(cmd.equals("back"))return result(performGlobalAction(GLOBAL_ACTION_BACK));
   AudioManager am=getSystemService(AudioManager.class);
+  if(cmd.equals("levels")||cmd.startsWith("volume:")){
+   int stream=AudioManager.STREAM_MUSIC;
+   int min=android.os.Build.VERSION.SDK_INT>=28?am.getStreamMinVolume(stream):0;
+   int max=am.getStreamMaxVolume(stream);
+   boolean fixed=am.isVolumeFixed()||max<=min;
+   if(cmd.equals("levels")){
+    return "{\"level\":"+night.level+",\"volume\":"+am.getStreamVolume(stream)
+     +",\"min\":"+min+",\"max\":"+max+",\"muted\":"+am.isStreamMute(stream)
+     +",\"fixed\":"+fixed+"}";
+   }
+   if(fixed)return "This audio output has fixed volume";
+   int v=Integer.parseInt(cmd.substring(7));
+   if(v<min||v>max)return "Volume outside TV range";
+   am.setStreamVolume(stream,v,0);
+   return "ok";
+  }
   if(cmd.equals("louder")||cmd.equals("quieter")||cmd.equals("mute")){
    am.adjustStreamVolume(3,cmd.equals("mute")?AudioManager.ADJUST_TOGGLE_MUTE:cmd.equals("louder")?1:-1,1);return "ok";
   }

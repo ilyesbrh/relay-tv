@@ -168,6 +168,77 @@ header{height:70px;margin:0 0 8px;border:0}
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #ring,#ring *,button[data-c]{touch-action:none}
+/* Playback and thumb controls */
+@media(min-width:801px){.meter+.meter{display:none}}
+@media(min-width:801px) and (max-height:700px){#console #surface{--size:202px}#console .transport{padding:6px 0}header{margin-bottom:12px}}
+#console{display:flex;flex-direction:column;align-items:stretch}
+#quick,.transport,.meters,.orbits{width:100%;max-width:440px;margin-inline:auto}
+.transport{border:0;justify-content:center;padding:14px 0;margin-block:0}
+.transport .group{gap:26px}
+.transport .group button{width:46px;height:46px}
+.meters{padding:9px 14px 9px 6px;border-radius:26px;border:1px solid #ffffff12;background:linear-gradient(115deg,#202c39,#171f2b);box-shadow:inset 0 1px #ffffff08}
+.meter{--tone:#88efd2;display:grid;grid-template-columns:48px 1fr 50px;align-items:center;gap:6px;min-height:54px}
+.meter+.meter{--tone:#afbbff;border-top:1px solid #ffffff12}
+.meter button{color:var(--tone);padding:0;position:relative}
+.meter label{position:relative;font-size:13px;font-weight:550;display:flex;align-items:center;height:52px;padding-bottom:22px}
+.meter output{font-size:14px;color:var(--tone);font-variant-numeric:tabular-nums;text-align:right}
+.meter input{margin:0;position:absolute;inset:auto 0 0;width:100%;height:44px;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;accent-color:var(--tone);padding:0;transform:translateY(6px)}
+.meter input::-webkit-slider-runnable-track{height:7px;border-radius:8px;background:linear-gradient(to right,var(--tone) var(--fill,0%),#ffffff24 var(--fill,0%))}
+.meter input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:-6.5px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0007,0 0 0 4px #ffffff10}
+.meter input:active::-webkit-slider-thumb{box-shadow:0 0 0 7px #ffffff22;background:var(--tone)}
+.meter input:disabled{opacity:.42;cursor:default}
+#mute[aria-pressed=true]:after{content:'';position:absolute;width:25px;height:2px;transform:rotate(-45deg);background:var(--tone);box-shadow:0 2px #202c39}
+#console.tools .meters{display:none}
+#surface{--size:250px;height:calc(var(--size) + 52px);flex:none}
+#ring{width:var(--size);height:var(--size);min-width:0;min-height:0}
+#ring #ok{height:37%;width:37%;font-size:20px}
+#ring button svg{width:24px;height:24px}
+#ring button:not(#ok){border-radius:40px}
+#console .orbits{margin-block:-76px 20px;justify-content:space-between}
+#console .orbits button{width:48px;height:48px;padding:0;border-radius:50%}
+.orbits button:after{content:none}
+#console.touch #surface{height:clamp(205px,34svh,360px)}
+#console.touch #pad{height:calc(100% - 24px)}
+button.pulse,button.lit,#ring button.lit,body button:active{
+ outline:2px solid #9af7da;outline-offset:-2px;box-shadow:inset 0 0 0 60px #69edc83d,0 0 15px #59ebc535;
+ transform:none;transition:none
+}
+button.pulse svg,button.lit svg{transform:scale(.86)}
+#ring button.lit,#ring button.pulse{background:#96f4d8;color:#0c2925}
+#ring #ok.pulse,#ring #ok.lit,#ring #ok:active{background:#fff;box-shadow:0 0 0 6px #7fffd452,0 0 28px #79efd988;transform:none}
+@media(max-width:800px) and (min-height:501px){
+ main{--head:clamp(52px,8dvh,76px);--dock:calc(92px + env(safe-area-inset-bottom));padding-bottom:var(--dock)}
+ header{height:var(--head);margin:0}
+ #console:not(.tools){min-height:calc(100dvh - var(--head) - var(--dock))}
+ #surface{--size:min(60vw,clamp(180px,29dvh,236px));margin-top:auto;height:calc(var(--size) + 40px)}
+ #console .orbits{margin-block:-54px 6px}
+ .transport{padding:clamp(8px,2.4dvh,24px) 0}
+ #console:not(.touch) .transport{margin-block:auto}
+ .meters{margin-bottom:6px}
+ #console.touch #surface{flex:1;min-height:190px;height:auto;grid-template-rows:1fr}
+ #console.touch #pad{min-height:170px}
+ #scroll{margin-bottom:0}
+ .brand{font-size:21px;gap:5px}
+ .device{font-size:12px;gap:5px}
+}
+@media(max-width:800px) and (max-height:680px){
+ .transport{padding:5px 0}
+ .meters{padding-block:0}
+ .meter{min-height:48px}
+ .meter label{height:48px}
+ #surface{--size:min(55vw,180px)}
+}
+@media(max-width:365px){main{padding-inline:12px}.device svg{display:none}.brand{font-size:20px}.meter{gap:2px}.meter button{width:44px}}
+@media(max-width:800px) and (max-height:500px){
+ main{padding-bottom:8px}
+ #console:not(.tools){display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+ #surface,#console.touch #surface{grid-column:2;grid-row:2/5;height:220px;--size:176px}
+ #console .orbits,#scroll{grid-column:2;grid-row:4;align-self:end;margin:0}
+ #quick{grid-column:1;grid-row:2}
+ .transport,.meters{grid-column:1}
+ #console.touch #pad{height:155px;align-self:start}
+}
+@media(prefers-reduced-motion:reduce){body button.pulse,body button.lit,#ring #ok.pulse,button.pulse svg,button.lit svg{transform:none}}
 </style>
 <main>
 <header><div class="brand"><svg viewBox="0 0 32 32"><path d="M4 23V10a5 5 0 015-5h12a6 6 0 010 12H11l12 10" /><path d="M11 11h9" /></svg>Relay TV</div><div class="device"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M8 21h8"/></svg> Android TV<span id="status" role="status">Offline</span></div></header>
@@ -178,6 +249,12 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <nav class="bar"><div class="switch"><button class="on" id="remote"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg> Remote</button><button id="mouse"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3l17 8-7 2-3 8zM14 13l6 7"/></svg> Touchpad</button></div><button id="keyboard"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM5 9h.1M9 9h.1M13 9h.1M17 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg> Keyboard</button><button id="tools"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg> TV tools</button></nav>
 <div id="quick"><button id="appList"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</button>
  <button id="previous" title="Previous app" aria-label="Previous app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg></button><div id="rail"></div></div>
+<div class="transport"><div class="group"><button data-c="previous" aria-label="Previous"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5L8 12l11 7zM5 5v14"/></svg></button><button data-c="play" aria-label="Play or pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l10 7-10 7zM18 5v14M21 5v14"/></svg></button><button data-c="next" aria-label="Next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM19 5v14"/></svg></button></div>
+</div>
+<div class="meters">
+ <div class="meter"><button id="mute" data-c="mute" aria-label="Mute or unmute"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8M19 5q6 7 0 14"/></svg></button><label>Volume<input type="range" id="volume" disabled min="0" max="100" value="0"></label><output id="volText" for="volume">—</output></div>
+ <div class="meter"><button id="nightToggle" aria-label="Toggle dimmer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9ZM17 3v5m-2.5-2.5h5"/></svg></button><label>Dimmer<input type="range" id="homeDim" min="0" max="85" value="0"></label><output id="dimText" for="homeDim">0%</output></div>
+</div>
 <div id="surface">
 <div id="ring">
 <button data-c="up" aria-label="Up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
@@ -186,8 +263,6 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div id="pad" hidden><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3l17 8-7 2-3 8zM14 13l6 7"/></svg> Move to aim · Tap to click<br>Hold for a long press</span><i></i></div></div>
 <div id="scroll" hidden><button data-c="back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg></button><button data-c="scrollUp" aria-label="Scroll up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button id="tap" data-c="tap">Click</button><button data-c="scrollDown" aria-label="Scroll down"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button data-c="home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-8 9 8v10q0 1-1 1h-5v-8H9v8H4q-1 0-1-1z"/></svg></button></div>
 <div class="orbits"><button class="round" data-c="back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg></button><button class="round" data-c="home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-8 9 8v10q0 1-1 1h-5v-8H9v8H4q-1 0-1-1z"/></svg></button></div>
-<div class="transport"><div class="group"><button data-c="previous" aria-label="Previous"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5L8 12l11 7zM5 5v14"/></svg></button><button data-c="play" aria-label="Play or pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l10 7-10 7zM18 5v14M21 5v14"/></svg></button><button data-c="next" aria-label="Next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM19 5v14"/></svg></button></div>
-<div class="group volume"><button data-c="quieter" aria-label="Volume down"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-c="mute" aria-label="Mute or unmute"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8M19 5q6 7 0 14"/></svg></button><button data-c="louder" aria-label="Volume up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
 <div class="shortcuts"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Navigate　 <kbd>Enter</kbd> Select　 <kbd>Alt A</kbd> Apps　 <kbd>Alt 1–9</kbd> Pins</div>
 </div>
 <section id="panel" hidden>
@@ -231,7 +306,7 @@ function remember(value){
 $('forget').onclick=()=>{remember('');state(false,'Enter TV code')};
 function state(ok,text){
  document.body.classList.toggle('ready',ok);
- if(!ok){$('entry').hidden=true;if(drawer.open)drawer.close();$('rail').replaceChildren();images.clear();appData={apps:[],pins:[],recent:[]};}
+ if(!ok){clearTimeout(volumeTimer);clearTimeout(timer);volumeTimer=timer=0;releaseHold();$('entry').hidden=true;if(drawer.open)drawer.close();$('rail').replaceChildren();images.clear();appData={apps:[],pins:[],recent:[]};}
  online=ok;$('controls').hidden=!ok;$('login').hidden=ok;
  statusEl.textContent=ok?'Connected':text;statusEl.style.color=ok?'#69f1ce':'#ffb494';
 }
@@ -253,11 +328,22 @@ async function connect(pin){
   remember(answer);
  }else remember(token);
  $('pin').value='';
- state(true,'Connected');refresh();loadApps();
+ state(true,'Connected');levels();refresh();loadApps();
  }catch{state(false,'Check TV and network')}
 }
 $('pair').onsubmit=e=>{e.preventDefault();connect($('pin').value)};
 
+function feedback(button){
+ if(!button||button.disabled)return;
+ button.classList.add('pulse');
+ clearTimeout(button.flash);
+ button.flash=setTimeout(()=>button.classList.remove('pulse'),175);
+ try{navigator.vibrate?.(12)}catch{}
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&e.button===0)feedback(e.target.closest('button'));
+},true);
+document.addEventListener('click',e=>{if(!e.detail)feedback(e.target.closest('button'))},true);
 let toastTime;
 function toast(text){
  $('toast').textContent=text;$('toast').hidden=false;
@@ -297,6 +383,7 @@ function hold(e,c,button){
  const target=e.currentTarget;
  target.setPointerCapture(e.pointerId);
  target.onpointerup=target.onpointercancel=target.onlostpointercapture=releaseHold;
+ if(target===$('ring'))feedback(button);
  activeButton=button;button.classList.add('lit');send(c);
  const start=performance.now();
  function tick(){
@@ -334,7 +421,50 @@ $('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.pr
 $('send').onsubmit=async e=>{e.preventDefault();let m=$('message'),v=m.value;if(await send('type:'+v)&&m.value===v){m.value='';toast('Text sent');m.focus()}};
 new MutationObserver(()=>$('night').classList.toggle('sunset',$('amber').getAttribute('aria-pressed')==='true')).observe($('amber'),{attributes:true});
 let fetching=false, dragging=false, previous='',dirty=0;
+let lastDim=35,reading=false,volumeDirty=0,volumeTimer;
+const volume=$('volume'),homeDim=$('homeDim');
+function paint(input,value,out){
+ input.value=value;
+ const pct=Math.round((input.valueAsNumber-Number(input.min))*100/Math.max(1,input.max-input.min));
+ input.style.setProperty('--fill',pct+'%');
+ $(out).textContent=(input===volume?pct:value)+'%';
+ input.setAttribute('aria-valuetext',$(out).textContent);
+}
+async function levels(){
+ if(!online||reading||document.hidden||pending)return;
+ reading=true;
+ try{
+  const result=await request('levels');
+  if(!online)return;
+  if(result==='Denied')return state(false,'Session ended');
+  const data=JSON.parse(result);
+  if(!dragging&&Date.now()>dirty)display(data.level);
+  if(Date.now()>volumeDirty&&!volume.matches(':active')){
+   volume.min=data.min;volume.max=data.max;volume.disabled=data.fixed;
+   paint(volume,data.volume,'volText');
+   $('mute').setAttribute('aria-pressed',String(data.muted));
+   if(data.fixed)$('volText').textContent='Fixed';
+   else if(data.muted)$('volText').textContent='Muted';
+  }
+ }catch{}finally{reading=false}
+}
+volume.oninput=()=>{
+ volumeDirty=Date.now()+1000;
+ paint(volume,volume.value,'volText');
+ if(!volumeTimer)volumeTimer=setTimeout(()=>{
+  volumeTimer=0;
+  send('volume:'+volume.value);
+ },85);
+};
+$('mute').onclick=async()=>{
+ clearTimeout(volumeTimer);volumeTimer=0;
+ await send('mute');volumeDirty=0;levels();
+};
+$('nightToggle').onclick=()=>setDim(+homeDim.value?0:lastDim);
 function display(n){
+ if(+n)lastDim=+n;
+ paint(homeDim,n,'dimText');
+ $('nightToggle').setAttribute('aria-pressed',String(+n>0));
  $('night').style.setProperty('--shade',Number(n)/125);
  $('level').style.setProperty('--progress',Number(n)*100/85+'%');
  $('percent').textContent=n+'%';$('level').value=n;
@@ -370,12 +500,14 @@ async function refresh(){
 let timer;
 function setDim(value,delay=0){
  if(Number(value)===0)$('amber').setAttribute('aria-pressed','false');
- clearTimeout(timer);dirty=Date.now()+950;display(value);
- timer=setTimeout(()=>send('dim:'+value),delay);
+ dirty=Date.now()+950;display(value);
+ if(!delay){clearTimeout(timer);timer=0}
+ if(!timer)timer=setTimeout(()=>{timer=0;send('dim:'+homeDim.value)},delay);
 }
-$('level').oninput=e=>{dragging=true;setDim(e.target.value,90)};
-$('level').onchange=()=>{dragging=false};
-$('level').onblur=()=>dragging=false;
+for(const slider of [$('level'),homeDim]){
+ slider.oninput=e=>{dragging=true;setDim(e.target.value,85)};
+ slider.onchange=slider.onblur=slider.onpointercancel=()=>dragging=false;
+}
 $('reset').onclick=()=>setDim(0);
 $('half').onclick=()=>setDim(50);
 $('amber').onclick=()=>{
@@ -385,7 +517,7 @@ $('amber').onclick=()=>{
  if(on&&$('level').value==='0')setDim(35);
 };
 $('refresh').onclick=refresh;
-setInterval(()=>{if(!document.hidden)refresh()},2000);
+setInterval(()=>{if(!document.hidden){levels();refresh()}},2000);
 
 const narrow=matchMedia('(max-width:800px)');
 let current='remote';
@@ -528,7 +660,7 @@ document.addEventListener('keydown',e=>{
  if(!c&&e.key.length===1)c='type:'+e.key;
  if(c){e.preventDefault();if(current==='mouse'&&c==='ok'){flush();c='tap'}send(c);
  const b=[...document.querySelectorAll('[data-c]')].find(el=>el.dataset.c===c&&el.offsetWidth);
- if(b){b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),140)}
+ if(b)feedback(b)
  }
 });
 let last,down,dx=0,dy=0,wheel=0;

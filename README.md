@@ -2,7 +2,7 @@
 
 Control Android TV from a phone, tablet or PC on the same local network. The TV hosts the remote in a browser. No companion app is required on the controller.
 
-[**Download Relay TV 2.3**](https://github.com/ilyesbrh/relay-tv/releases/latest/download/RelayTV.apk) · Android 7.0 or newer · Package `tv.lan.relay`
+[**Download Relay TV 2.4**](https://github.com/ilyesbrh/relay-tv/releases/latest/download/RelayTV.apk) · Android 7.0 or newer · Package `tv.lan.relay`
 
 [Connect](#connect-to-the-tv) · [Controls](#controls) · [Windows setup](#windows-setup) · [Troubleshooting](#troubleshooting) · [Build](#build-from-source)
 
@@ -34,7 +34,9 @@ Control Android TV from a phone, tablet or PC on the same local network. The TV 
 | Change apps | Open **Apps**, search and select a launcher entry. **Refresh** rescans installed apps. The two-arrow button returns to the previous detected app after two apps have been used. |
 | Save shortcuts | Star up to 12 apps. Tap a star again to unpin. Use **To front** to reorder. Scroll the shortcut strip horizontally. Other browsers can reopen Apps to refresh their list. |
 | PC shortcuts | Alt+A opens Apps. Alt+1 through Alt+9 launch the first nine pins. Alt+backtick switches back. Some browser or OS shortcuts take priority. |
-| Playback | Use Previous, Play/Pause, Next, volume and mute. Available actions depend on the active player and audio output. |
+| Playback | Drag Volume to adjust media audio. Tap the speaker to mute. Fixed outputs require the external audio controls. |
+| One-handed remote | Tap the compact D-pad near the bottom of the screen. Buttons flash and request a short vibration on supported browsers. |
+| Quick dimming | Drag Dimmer on the phone remote or tap the moon to restore the previous level. Desktop shows Night dimmer beside the remote. |
 
 ### Night dimmer
 
@@ -134,11 +136,11 @@ Find the APK in `app/build/outputs/apk/debug/app-debug.apk`. Debug builds typica
 
 1. Increase both version fields in [app/build.gradle](app/build.gradle). The TV label follows the build version. Override the default GitHub Releases URL with the Gradle property `relayUpdateUrl` for a separate distribution.
 2. Push to main. GitHub Actions builds the unsigned APK. Sign the unsigned artifact offline with the existing key and keep all signing credentials outside the repository.
-3. Add the signed file with `git add -f distribution/RelayTV-2.3.apk` using the matching version number. Commit and push. Actions compares the package contents to its build, verifies the signing certificate and publishes the APK, Windows setup and SHA-256 manifest to Releases. Never replace an existing release tag.
+3. Add the signed file with `git add -f distribution/RelayTV-2.4.apk` using the matching version number. Commit and push. Actions compares the package contents to its build, verifies the signing certificate and publishes the APK, Windows setup and SHA-256 manifest to Releases. Never replace an existing release tag.
 4. To serve older clients, also publish the same signed APK and manifest at their original HTTPS address without redirects. Each APK must be under 16 MiB.
 
 ```json
-{"versionCode": 6, "versionName": "2.3", "sha256": "<replace with the signed APK digest>"}
+{"versionCode": 7, "versionName": "2.4", "sha256": "<replace with the signed APK digest>"}
 ```
 
 ### Test the browser remote

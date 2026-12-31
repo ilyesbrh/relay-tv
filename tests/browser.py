@@ -26,6 +26,7 @@ try:
             pg=b.new_context(viewport=dict(width=width,height=800)).new_page()
             pg.set_default_timeout(4000)
             pg.on('pageerror',lambda e: print(e))
+            pg.add_init_script('window.buzz=[]; navigator.vibrate=ms=>window.buzz.push(ms)')
             pg.goto(url if width==360 else base)
             if width!=360:
                 pg.fill('#pin',pin)
@@ -45,6 +46,18 @@ try:
                 pg.wait_for_timeout(1150)
                 pg.mouse.up()
                 pg.wait_for_timeout(180)
+            pg.wait_for_selector('#volume:enabled')
+            assert pg.inner_text('#volText')=='40%'
+            pg.locator('#volume').press('ArrowRight')
+            pg.wait_for_timeout(140)
+            assert pg.inner_text('#volText')=='47%'
+            pg.click('#ok')
+            assert pg.evaluate("document.querySelector('#ok').classList.contains('pulse') && window.buzz.at(-1)===12")
+            if width==360:
+                pg.locator('#homeDim').press('ArrowRight')
+                pg.wait_for_timeout(140)
+                assert pg.input_value('#level')=='1'
+                assert pg.evaluate("document.getElementById('ok').getBoundingClientRect().width<90 && document.documentElement.scrollHeight<=innerHeight")
             pg.click('#appList')
             pg.wait_for_selector('.openApp')
             assert pg.locator('#catalog test').count()==0
@@ -107,6 +120,9 @@ try:
     output=s.stdout.read().splitlines();print(output)
     assert output.count("up")>=7
     output=output[output.count("up"):]
+    assert output[:3]==['volume:7','ok','dim:1']
+    assert output.count('volume:7')==output.count('ok')==2
+    output=[x for x in output if x not in ('volume:7','ok','dim:1')]
     assert output==['pin:app1','pin:app0','first:app0','unpin:app1','launch:app0','launch:app0','previous','unpin:app0','home','down','type:héllo TV','tap','tap','dim:50','warm:on','dim:0','disconnect:one','connect:two','btSettings']*2
 finally:
     s.kill()
